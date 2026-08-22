@@ -1,4 +1,6 @@
 import os
+import json
+
 from google import genai
 
 
@@ -6,6 +8,7 @@ def rewrite_post(text: str, platform: str):
 
     api_key = os.getenv("GEMINI_API_KEY")
 
+    # Graceful fallback when Gemini is unavailable
     if not api_key:
         return {
             "rewritten_text": text,
@@ -14,12 +17,13 @@ def rewrite_post(text: str, platform: str):
                 "Include a clear call-to-action.",
                 "Use platform-appropriate hashtags.",
             ],
-            "ai_available": False
+            "ai_available": False,
         }
 
-    client = genai.Client(api_key=api_key)
+    try:
+        client = genai.Client(api_key=api_key)
 
-    prompt = f"""
+        prompt = f"""
 You are an expert social media content strategist.
 
 Improve the following {platform} post to increase engagement.
@@ -33,6 +37,7 @@ Rules:
 - Keep it appropriate for {platform}.
 - Add relevant hashtags only where appropriate.
 - Do not use excessive emojis.
+- Keep the rewritten version concise.
 - Return ONLY valid JSON.
 
 Return exactly:
@@ -49,33 +54,46 @@ Original post:
 {text}
 """
 
-    response = client.models.generate_content(
-        model="gemini-3.6-flash",
-        contents=prompt
-    )
+        response = client.models.generate_content(
+            model="gemini-3.6-flash",
+            contents=prompt,
+        )
 
-    result = response.text.strip()
+        result = response.text.strip()
 
-    # Remove markdown JSON fences if returned
-    result = result.replace("```json", "").replace("```", "").strip()
+        # Remove Markdown code fences if Gemini adds them
+        if result.startswith("```"):
+            result = result.replace("```json", "")
+            result = result.replace("```", "")
+            result = result.strip()
 
-    import json
-
-    try:
         data = json.loads(result)
 
+        rewritten_text = data.get(
+            "rewritten_text",
+            text
+        )
+
+        changes = data.get(
+            "changes",
+            ["Improved the post for better engagement."]
+        )
+
         return {
-            "rewritten_text": data["rewritten_text"],
-            "changes": data["changes"],
-            "ai_available": True
+            "rewritten_text": rewritten_text,
+            "changes": changes,
+            "ai_available": True,
         }
 
-    except Exception:
+    except Exception as e:
+
+        print(f"GEMINI REWRITE ERROR: {repr(e)}")
+
         return {
-            "rewritten_text": result,
+            "rewritten_text": text,
             "changes": [
-                "Improved hook and readability.",
-                "Added stronger engagement language."
+                "AI rewriting is temporarily unavailable.",
+                "Please try again or use the manual recommendations.",
             ],
-            "ai_available": True
+            "ai_available": False,
         }
