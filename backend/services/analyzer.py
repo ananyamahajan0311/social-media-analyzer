@@ -1,7 +1,14 @@
 import re
 
+from services.scorer import (
+    calculate_length_score,
+    calculate_engagement_score,
+)
+
 
 def analyze_text(text: str, platform: str):
+
+    platform = platform.lower()
 
     words = text.split()
     word_count = len(words)
@@ -11,19 +18,33 @@ def analyze_text(text: str, platform: str):
     questions = text.count("?")
 
     cta_words = [
-        "comment", "share", "follow", "subscribe",
-        "tell me", "what do you think", "let me know",
-        "agree", "thoughts"
+        "comment",
+        "share",
+        "follow",
+        "subscribe",
+        "tell me",
+        "what do you think",
+        "let me know",
+        "agree",
+        "thoughts",
     ]
 
-    has_cta = any(word in text.lower() for word in cta_words)
+    has_cta = any(
+        word in text.lower()
+        for word in cta_words
+    )
 
     sentences = re.split(r"[.!?]+", text)
-    sentences = [s.strip() for s in sentences if s.strip()]
+    sentences = [
+        s.strip()
+        for s in sentences
+        if s.strip()
+    ]
 
     avg_sentence_length = (
         word_count / len(sentences)
-        if sentences else word_count
+        if sentences
+        else word_count
     )
 
     emoji_count = len(
@@ -33,54 +54,56 @@ def analyze_text(text: str, platform: str):
         )
     )
 
-    # -------------------------
-    # Platform-specific scoring
-    # -------------------------
+    # Length
+    length_score = calculate_length_score(
+        word_count,
+        platform
+    )
 
-    if platform.lower() == "linkedin":
+    # Hook
+    hook_score = (
+        20
+        if sentences
+        and len(sentences[0].split()) <= 20
+        else 10
+    )
 
-        length_score = 20 if 50 <= word_count <= 250 else 10
+    # CTA
+    cta_score = (
+        20
+        if has_cta or questions > 0
+        else 5
+    )
 
-        hook_score = 20 if len(sentences) >= 1 and len(sentences[0].split()) <= 20 else 10
+    # Readability
+    readability_score = (
+        20
+        if avg_sentence_length <= 25
+        else 10
+    )
 
-        cta_score = 20 if has_cta or questions > 0 else 5
+    # Hashtags
+    if platform == "linkedin":
+        hashtag_score = (
+            20 if 1 <= len(hashtags) <= 5 else 10
+        )
 
-        readability_score = 20 if avg_sentence_length <= 25 else 10
+    elif platform == "instagram":
+        hashtag_score = (
+            20 if 3 <= len(hashtags) <= 10 else 5
+        )
 
-        hashtag_score = 20 if 1 <= len(hashtags) <= 5 else 10
+    else:
+        hashtag_score = (
+            20 if 1 <= len(hashtags) <= 3 else 10
+        )
 
-    elif platform.lower() == "instagram":
-
-        length_score = 20 if 20 <= word_count <= 150 else 10
-
-        hook_score = 20 if len(sentences) >= 1 else 10
-
-        cta_score = 20 if has_cta or questions > 0 else 5
-
-        readability_score = 20 if avg_sentence_length <= 20 else 10
-
-        hashtag_score = 20 if 3 <= len(hashtags) <= 10 else 5
-
-    else:  # X
-
-        length_score = 20 if char_count <= 280 else 5
-
-        hook_score = 20 if word_count >= 5 else 10
-
-        cta_score = 20 if has_cta or questions > 0 else 5
-
-        readability_score = 20 if avg_sentence_length <= 20 else 10
-
-        hashtag_score = 20 if 1 <= len(hashtags) <= 3 else 10
-
-    total = round(
-        (
-            length_score
-            + hook_score
-            + cta_score
-            + readability_score
-            + hashtag_score
-        ) / 100 * 100
+    total = calculate_engagement_score(
+        length_score,
+        hook_score,
+        cta_score,
+        readability_score,
+        hashtag_score,
     )
 
     suggestions = []
@@ -110,6 +133,11 @@ def analyze_text(text: str, platform: str):
             "Use a more appropriate number of relevant hashtags."
         )
 
+    if not suggestions:
+        suggestions.append(
+            "Your post is well optimized for the selected platform."
+        )
+
     return {
         "platform": platform,
         "score": total,
@@ -120,14 +148,17 @@ def analyze_text(text: str, platform: str):
             "questions": questions,
             "has_cta": has_cta,
             "emoji_count": emoji_count,
-            "average_sentence_length": round(avg_sentence_length, 1)
+            "average_sentence_length": round(
+                avg_sentence_length,
+                1
+            ),
         },
         "breakdown": {
             "length": length_score,
             "hook": hook_score,
             "cta": cta_score,
             "readability": readability_score,
-            "hashtags": hashtag_score
+            "hashtags": hashtag_score,
         },
-        "suggestions": suggestions
+        "suggestions": suggestions,
     }
