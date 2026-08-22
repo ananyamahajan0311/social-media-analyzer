@@ -1,0 +1,10 @@
+
+fastapi
+uvicorn
+python-multipart
+pdfplumber
+pytesseract
+Pillow
+pydantic
+vaderSentiment
+google-genai
