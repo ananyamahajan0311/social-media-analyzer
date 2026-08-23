@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# 🚀 Social Media Content Analyzer
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An AI-powered web application that analyzes social media content and provides actionable recommendations to improve engagement.
 
-Currently, two official plugins are available:
+The application supports PDF/image uploads, text extraction using OCR, platform-specific engagement analysis, sentiment analysis, and AI-powered content rewriting using Google Gemini.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ Features
 
-## React Compiler
+- 📄 Upload PDF, PNG, JPG and JPEG files
+- 🔍 Extract text from documents and images
+- 📊 Platform-specific engagement scoring
+- 😊 Sentiment and tone analysis
+- 💡 Actionable content recommendations
+- 🤖 AI-powered post rewriting using Google Gemini
+- ✨ Before/After comparison of original and improved content
+- 📋 Copy optimized content
+- 💻 Multi-page React frontend
+- ⚡ FastAPI backend
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🏗️ Application Flow
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+```text
+Upload Content
+      ↓
+Text Extraction / OCR
+      ↓
+Engagement Analysis
+      ↓
+Sentiment Analysis
+      ↓
+Analysis Dashboard
+      ↓
+AI Content Optimization
+      ↓
+Improved Post
