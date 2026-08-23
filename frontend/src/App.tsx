@@ -77,7 +77,7 @@ function App() {
       formData.append("platform", platform);
 
       const response = await fetch(
-        "http://127.0.0.1:8000/analyze",
+        "http://127.0.0.1:8001/analyze",
         {
           method: "POST",
           body: formData,
@@ -122,7 +122,7 @@ function App() {
     formData.append("platform", result.platform);
 
     const response = await fetch(
-      "http://127.0.0.1:8000/rewrite",
+      "http://127.0.0.1:8001/rewrite",
       {
         method: "POST",
         body: formData,
