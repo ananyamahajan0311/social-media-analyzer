@@ -75,7 +75,6 @@ async def analyze(
     file: UploadFile = File(...),
     platform: str = Form(...)
 ):
-
     allowed = (".pdf", ".png", ".jpg", ".jpeg")
 
     if not file.filename.lower().endswith(allowed):
@@ -102,9 +101,9 @@ async def analyze(
             )
 
         result = analyze_text(text, platform)
+
         sentiment = analyze_sentiment(text)
         result["sentiment"] = sentiment
-
         result["text"] = text
 
         return result
@@ -113,6 +112,10 @@ async def analyze(
         raise
 
     except Exception as e:
+        print("ANALYSIS ERROR:", repr(e))
+        import traceback
+        traceback.print_exc()
+
         raise HTTPException(
             status_code=500,
             detail=f"Analysis failed: {str(e)}"
